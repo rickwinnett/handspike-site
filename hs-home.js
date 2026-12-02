@@ -1,32 +1,13 @@
-// SHARED BY THE HOME PAGES (home-<name>.html). Loaded in the <head>, before anything is drawn:
-//     <script src="/hs-home.js" data-home="terminal"></script>
+// THE HOME PAGE'S READER OF THE RECORD. Loaded in the <head> of index.html, before anything is drawn:
+//     <script src="/hs-home.js"></script>
 //
-// 1. THE TURN. index.html decides which home page a visitor gets and sends them here. Someone who lands on this
-//    file directly (a shared link, a search result) has seen this design too, so it is recorded the same way,
-//    unless the address says v=<this name> (a look at one design, which never moves the turn).
-// 2. THE ADDRESS. The address bar shows the home address, not this file's name, so a reload asks index.html again.
-//    The file sits at the site root, so every relative address on the page means the same thing before and after.
-// 3. THE FIGURES. A home page NEVER works out, rounds, counts up or reshapes a number. Every figure on it is
-//    written by the tested graph code (hs-live.js) into the #live block. HSHome lets the page's own dress follow
-//    that block: HSHome.live() reads what the tested code has written, as text, exactly as written; HSHome.onLive(cb)
-//    calls cb with the same thing once the tested code has finished, and again whenever the block changes.
-//    While nothing has been written (the data did not load, or the figure was withheld upstream) on is false and
-//    every text is "": the page shows no figure and no empty labelled slot.
+// A home page NEVER works out, rounds, counts up or reshapes a number. Every figure on it is written by the tested
+// graph code (hs-live.js) into the #live block. HSHome lets the page's own dress follow that block: HSHome.live()
+// reads what the tested code has written, as text, exactly as written; HSHome.onLive(cb) calls cb with the same
+// thing once the tested code has finished, and again whenever the block changes. While nothing has been written
+// (the data did not load, or the figure was withheld upstream) on is false and every text is "": the page shows no
+// figure and no empty labelled slot.
 (function () {
-  var script = document.currentScript;
-  var me = (script && script.getAttribute("data-home")) || "";
-  var preview = false;
-  try { preview = !!me && new URLSearchParams(location.search).get("v") === me; } catch (e) { preview = false; }
-  if (me && !preview) {
-    try { window.localStorage.setItem("hs.home", me); } catch (e) { /* storage blocked: nothing is kept */ }
-    try { window.sessionStorage.setItem("hs.home.now", me); } catch (e) { /* the same */ }
-  }
-  try {
-    if (/\/home-[a-z0-9-]+\.html$/.test(location.pathname)) {
-      history.replaceState(history.state, "", "/" + (preview ? "?v=" + me : "") + location.hash);
-    }
-  } catch (e) { /* a browser that refuses: the file's own address stays, nothing else changes */ }
-
   function shown(id) {
     var el = document.getElementById(id);
     return el && !el.hidden ? el : null;
@@ -83,8 +64,6 @@
   else watch();
 
   window.HSHome = {
-    name: me,
-    preview: preview,
     live: live,
     onLive: function (cb) {
       if (typeof cb !== "function") return;
