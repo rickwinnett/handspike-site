@@ -585,11 +585,10 @@ function rgMinWidth(dotted, yw, tri) {
     return px > RG_MK_SCROLL_FLOOR_PX ? px : null;
   } catch (e) { return null; }
 }
-// AN EVENT BAND'S PUBLIC LABEL: the feed's words less any venue name (this page names no venue, owner 2026-10-11 /
-// 10-29: percents only, no venue names), separators tidied; a label left empty, or one carrying a '$', is "event".
+// AN EVENT BAND'S PUBLIC LABEL: the feed's words as the publisher sends them (it removes any venue name before
+// the feed is written), separators tidied; a label left empty, or one carrying a '$', is "event".
 function publicLabel(s) {
   var t = noDollar(String(s == null ? '' : s))
-    .replace(/\b(alpaca|coinbase|cfm|e[\s*\-]?trade|kalshi)(['\u2019]s)?\b/gi, ' ')
     .replace(/\s+/g, ' ').replace(/^[\s·:,\-–—]+|[\s·:,\-–—]+$/g, '').trim();
   return t || 'event';
 }
@@ -1119,7 +1118,7 @@ function renderCurve(h, head) {
   // earlier; at a point that also carries dots, triangles nearer the dots' level than a glyph (9 px at the phone plot)
   // CONTINUE the dots' run, else (the run would leave the plot) leftwards one full glyph clear of the first dot. A
   // triangles' run turns left at the right edge (the dots' rule) and ALSO wherever, in the right half, it would pass
-  // the right inset on the NARROWEST card (rgTriFan, 2026-11-21: the Kalshi desk buys many in one hour, and a run
+  // the right inset on the NARROWEST card (rgTriFan, 2026-11-21: many buys can land in one hour, and a run
   // past the inset is clipped by .rg-in; the Bridge's _entry_fan). A mark and nothing more: no title, no pointer, no
   // click-through. A feed without `buys` (an older file) draws exactly what it drew before.
   var rgFan = function (x, cnt) {
