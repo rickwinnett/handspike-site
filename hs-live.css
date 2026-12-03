@@ -1,14 +1,3 @@
-  /* ---- live status banner ---- */
-  /* THE BRIDGE'S HOME GRAPH, IN PERCENTS, IN THE SITE'S OWN DRESS (owner 2026-10-14 ~1:40 AM ET: "public can have
-     it. %'s only", then "make it look right on the page"; standing since 2026-10-11 ~7:50 PM ET: "the web graph
-     never show dollar amount. on %'s", then "other than that, two should look and function the same"). The block is
-     laid out as home.py::_return_graph draws it since the Bridge's 10/13 redesign: one header row (the wins-vs-losses
-     record on the left; on the right the realized figure, a dot, and the unrealized figure in its thin rectangle),
-     then the plot (a round-percent axis with 0% always labelled, an Eastern time axis, the realized steps, the dashed
-     line, the wash, a dot per closed position, the readout), then the legend line. The one public-only addition is
-     the "Realized P&L · founder's account" label above it. The colours are the SITE's palette under the Bridge's
-     token names (--win, --loss, --border-strong, --warn); the type is the site's own mono and the card, rules and
-     ink the site's own, so the graph reads as part of this page rather than a pasted instrument. */
   #live{ display:none; margin:0 0 2.2rem; border:1px solid var(--rule); border-radius:6px;
          background:var(--panel); padding:.9rem 1.1rem;
          --win:#4fa96a; --loss:#c96a5a; --border-strong:#4b545d; --warn:#e3b341;
@@ -20,13 +9,12 @@
   #live .head{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.15rem .8rem;
                margin-bottom:2px; font-family:ui-monospace,Consolas,monospace; font-size:.7rem;
                letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); }
-  /* The figures keep to the right edge even when a narrow card wraps them under the record. */
+
   #live .fig{ font-variant-numeric:tabular-nums; margin-left:auto; text-align:right; }
   #live .pct{ font-weight:700; }
   #live .pct.up{ color:var(--win); } #live .pct.down{ color:var(--loss); }
   #live .sep[hidden]{ display:none; }
-  /* The unrealized figure and its word inside a thin rectangle in the figure's own colour (the Bridge's
-     _unrealized_box). It never breaks inside itself; on a phone the whole box wraps instead. */
+
   #live .unreal{ display:inline-block; white-space:nowrap; border:1px solid var(--ink-3); border-radius:4px;
                  padding:0 5px; line-height:1.5; }
   #live .unreal b{ font-weight:700; }
@@ -35,36 +23,25 @@
   #live .unreal[hidden]{ display:none; }
   #live .curve{ display:block; }
   #live .curve[hidden]{ display:none; }
-  /* Fewer than three points since the reset: said plainly, as the Bridge says it, never a two-point "trend". */
+
   #live .curve .collect{ border:1px dashed var(--border-strong); border-radius:6px; padding:14px 16px;
                          font-family:ui-monospace,Consolas,monospace; font-size:.7rem; color:var(--ink-3); }
   #live .curve .collect .wl{ letter-spacing:.08em; text-transform:uppercase; font-weight:700; margin-bottom:4px; }
   #live.stale{ opacity:.72; }
 
-  /* THE PLOT. ONE svg (0..1000 x 0..1000, stretched, every stroke non-scaling) holds the strokes and the wash; the
-     axis labels, the dots and the readout are HTML over the same box, placed in percent, so nothing round or textual
-     is ever stretched. The y gutter is sized in ch of the axis' own mono face (--rg-yw, set per render from the
-     longest label), so it fits whatever face and size the reader's browser resolves.
-     THE SIDEWAYS SCROLL (the Bridge's since 2026-10-15, owner: "double the height of the graph so the green and red
-     dots are easier to see. make it horizontally scrollable if need be"; owner 2026-10-29 for this page: "get it
-     looking and working like the one in the app"): the plot is 320 px tall (280 on a narrow card) and, when two
-     closed-trade dots would sit under 14 px apart (rgMinWidth), wider than the card: it scrolls sideways inside
-     .rg-sc under a sticky y gutter (.rg-ys), opens at the newest end, fades in beside the gutter and says "‹ earlier"
-     on the legend line while older history is out of view (.cl), and fades its right edge while the newest rows are
-     (.cr). The scroller is the card's own: the page itself never scrolls sideways. */
   #live .rg [hidden]{ display:none !important; }
   #live .rg-sc{ overflow-x:auto; overflow-y:hidden; min-width:0; max-width:100%; margin-top:.25rem;
                 overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch;
                 scroll-padding-left:calc(var(--rg-yw, 3rem) + 12px);
                 scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent; }
-  /* a widened plot is a tab stop (tabindex, only then), so Safari and Firefox can arrow it too */
+
   #live .rg-sc:focus-visible{ outline:1px solid var(--brass-dim); outline-offset:2px; }
-  /* clip, not hidden: hidden would make this the scroll container and untie the sticky gutter from .rg-sc */
+
   #live .rg-in{ padding-top:8px; overflow:clip; }
   #live .rg-plot{ position:relative; height:320px; touch-action:pan-y pinch-zoom; cursor:crosshair;
                   user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
                   font:500 .68rem/1 var(--mono); font-variant-numeric:tabular-nums; }
-  /* a plot wider than its card (.ov, rgPut): a sideways touch drag PANS it (the browser's), never a scrub */
+
   #live .rg-sc.ov .rg-plot{ touch-action:pan-x pan-y pinch-zoom; }
   #live .rg-area{ position:absolute; left:calc(var(--rg-yw, 3rem) + 10px); right:8px; top:8px; bottom:8px; }
   #live .rg-area svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; display:block; }
@@ -77,9 +54,7 @@
   #live .rg-area .r{ fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
   #live .rg-area .cw{ stroke:var(--win); } #live .rg-area .cl{ stroke:var(--loss); }
   #live .rg-area .cf{ stroke:var(--ink-3); }
-  /* THE STICKY Y GUTTER: in flow after the area, stuck to the scroller's left edge while the plot slides under it (it
-     paints over the dots and lines that pass beneath); its fade (::after) shows only while older history is out of
-     view to the left, and the scroller's right edge fades while the newest rows are out of view to the right. */
+
   #live .rg-ys{ position:sticky; left:0; z-index:2; width:calc(var(--rg-yw, 3rem) + 2px); height:100%;
                 background:var(--panel); pointer-events:auto; }
   #live .rg-ys::after{ content:''; position:absolute; top:0; bottom:0; left:100%; width:16px; pointer-events:none;
@@ -91,25 +66,20 @@
                 color:var(--ink-3); }
   #live .rg-yl span{ position:absolute; right:0; transform:translateY(-50%); white-space:nowrap; }
   #live .rg-yl .z{ color:var(--ink); }
-  /* the x labels sit inside the scroller, under the plot, and slide with it */
+
   #live .rg-xl{ position:relative; height:1.1rem; margin:5px 8px 0 calc(var(--rg-yw, 3rem) + 10px);
                 font:500 .68rem/1 var(--mono); color:var(--ink-3); white-space:nowrap;
                 font-variant-numeric:tabular-nums; }
   #live .rg-xl span{ position:absolute; top:0; transform:translateX(-50%); }
   #live .rg-xl .l0{ transform:none; } #live .rg-xl .l1{ transform:translateX(-100%); }
-  /* a bare clock's twin that carries the zone word on a narrow card only (xlNarrow) */
+
   #live .rg-xl .ph{ display:none; }
-  /* A CLOSED POSITION: a 9 px dot on the realized line, green a win and red a loss by its result's sign, dim at
-     exactly zero, a hollow ring when the feed does not say. A mark and nothing more: no pointer, no focus, no title. */
+
   #live .rg-mk{ position:absolute; z-index:2; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%;
                 background:var(--ink-3); box-shadow:0 0 0 2px var(--panel); pointer-events:none; }
   #live .rg-mk.w{ background:var(--win); } #live .rg-mk.l{ background:var(--loss); }
   #live .rg-mk.u{ background:var(--panel); box-shadow:inset 0 0 0 1.5px var(--ink-3), 0 0 0 2px var(--panel); }
-  /* A BUY (owner Sat 2026-11-21: "on the graph buys and yes's are blue and shorts and no's are yellow. fix the legend
-     and the graph on the web and the app plz"; the Bridge's .hsv-rg-tr): a 9 x 8 px triangle on the dashed line, blue
-     pointing up a buy or a YES bought (.b, --mk-buy), yellow pointing down a short or a NO bought (.s, --mk-short), in
-     the Bridge's own colours, haloed in the card's ground like the dots and centred on its centroid. A mark and nothing
-     more: no pointer, no focus, no title (the feed carries its time and colour only). */
+
   #live .rg-tr{ position:absolute; z-index:2; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; display:grid;
                 place-items:center; pointer-events:none; }
   #live .rg-tr::before{ content:''; width:1px; height:0; border-left:4px solid transparent;
@@ -118,13 +88,10 @@
                         drop-shadow(0 -1.5px 0 var(--panel)); }
   #live .rg-tr.b::before{ border-bottom:8px solid var(--mk-buy); translate:0 -1.33px; }
   #live .rg-tr.s::before{ border-top:8px solid var(--mk-short); translate:0 1.33px; }
-  /* AN EVENT BAND (owner 10/20 "put a mark on the graph noting the outage"; the Bridge's .hsv-rg-area .ev): a
-     translucent band in the dim ink across the plot (a fill-only closed path, never a rect: the stretched SVG's
-     element rule), under everything drawn, never the win/loss colours (it is not a result). It is keyed on the legend
-     line only: no chip over the plot, no title, no pointer, no click-through (owner 10/09: a mark and nothing more). */
+
   #live .rg-area .ev{ fill:var(--ink-3); fill-opacity:.12; stroke:none; }
   #live .rg-key .ev{ display:inline-block; width:9px; height:9px; border-radius:2px; background:var(--ink-3); opacity:.35; }
-  /* THE READOUT: the crosshair, the realized line's dot, the unrealized gap's bar, the tip. */
+
   #live .rg-xh{ position:absolute; top:0; bottom:0; width:0; border-left:1px solid var(--ink-3); opacity:.6;
                 pointer-events:none; }
   #live .rg-gb{ position:absolute; z-index:1; width:2px; margin-left:-1px; border-radius:1px; pointer-events:none; }
@@ -142,31 +109,25 @@
   #live .rg-tip i{ display:inline-block; flex:none; }
   #live .rg-tip i.kr{ width:14px; height:2px; border-radius:1px; }
   #live .rg-tip i.ku{ width:2px; height:10px; margin:0 6px; border-radius:1px; }
-  /* THE LEGEND LINE: "‹ earlier" (only while older history is scrolled out of view), the keys, then "day N" (and a
-     stale line's "line as of", in the warn colour) and the "?" as one group at the right edge that wraps as a unit. */
+
   #live .rg-legend{ display:flex; flex-wrap:wrap; align-items:center; gap:.35rem 1.1rem; margin-top:.6rem;
                     font:400 .68rem/1.4 var(--mono); color:var(--ink-3); }
   #live .rg-legend .ear{ display:none; white-space:nowrap; }
   #live .rg.cl .rg-legend .ear{ display:inline; }
-  /* "newer ›" (the Bridge's .hsv-rg-new): the one way back to the newest end after a swipe into history, shown only
-     while the newest rows are out of view (.cr). It scrolls the plot and nothing more: no info, no click-through. */
+
   #live .rg-new{ display:none; align-items:center; min-height:40px; margin:-12px 0; padding:6px 2px; border:0;
                  background:none; font:inherit; color:var(--brass); cursor:pointer; white-space:nowrap;
                  text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px;
                  -webkit-tap-highlight-color:transparent; }
   #live .rg-new:focus-visible{ outline:1px solid var(--brass-dim); outline-offset:2px; border-radius:3px; }
   #live .rg.cr .rg-legend .rg-new{ display:inline-flex; }
-  /* "Fit all" / "Zoom in" (the Bridge's .hsv-rg-fit; owner 2026-11-21 "i want the website graph to have the zoom
-     button"): a widened plot only. Pressed, the card is marked .fit: the min width drops, so the whole timeline sits
-     on one page; the overview draws the LINES ONLY (no dots, the Bridge's 11/17 rule) under its own time labels and
-     gridlines (.f), and "‹ earlier" / "newer ›" have nothing to say. */
+
   #live .rg-fit{ display:inline-flex; align-items:center; justify-content:center; min-width:40px; min-height:40px;
                  margin:-12px 0; padding:6px 2px; border:0; background:none; font:inherit; color:var(--brass);
                  cursor:pointer; white-space:nowrap; text-decoration:underline; text-underline-offset:3px;
                  text-decoration-thickness:1px; -webkit-tap-highlight-color:transparent; }
   #live .rg-fit:focus-visible{ outline:1px solid var(--brass-dim); outline-offset:2px; border-radius:3px; }
-  /* MAGNIFYING GLASSES (owner 2026-11-21): a magnifier with a minus (zoom out to the whole timeline), with a plus once
-     pressed (zoom back in). The words stay in the button for screen readers, drawn at size 0. */
+
   #live .rg-fit{font-size:0!important;text-decoration:none!important}#live .rg-fit::before{content:'';display:block;width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21M7.5 10.5h6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21M7.5 10.5h6'/%3E%3C/svg%3E") center/contain no-repeat}#live .rg-fit[aria-pressed='true']::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6'/%3E%3C/svg%3E")}
   #live .rg.fit .rg-in{ min-width:0 !important; }
   #live .rg.fit .rg-ys::after{ opacity:0; }
@@ -183,29 +144,25 @@
   #live .rg-key .cw{ color:var(--win); } #live .rg-key .cl{ color:var(--loss); } #live .rg-key .cf{ color:var(--ink-3); }
   #live .rg-key .dt{ display:inline-block; width:7px; height:7px; border-radius:50%;
                      background:linear-gradient(90deg,var(--win) 50%,var(--loss) 50%); }
-  /* a feed whose marks carry no sign (one published before r) draws only rings, so its key is a ring too */
+
   #live .rg-key .dt.u{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--ink-3); }
-  /* a buy's key (2026-11-21): 8 px wide and 7 px tall like the 7 px dot, the Bridge's i.tr */
+
   #live .rg-key .tr{ display:inline-block; flex:none; width:0; height:0; border-left:4px solid transparent;
                      border-right:4px solid transparent; }
   #live .rg-key .tr.b{ border-bottom:7px solid var(--mk-buy); }
   #live .rg-key .tr.s{ border-top:7px solid var(--mk-short); }
-  /* "Buys not shown" (the Bridge's i.tr.nb): a dim, faded triangle, never the warning amber */
+
   #live .rg-key .tr.nb{ border-bottom:7px solid var(--ink-3); opacity:.55; }
   #live .rg-legend .end{ margin-left:auto; display:inline-flex; flex-wrap:wrap; justify-content:flex-end;
                          align-items:center; gap:.3rem .6rem; }
   #live .rg-legend .meta{ font-variant-numeric:tabular-nums; }
   #live .rg-legend .st{ color:var(--warn); white-space:nowrap; }
-  /* The "?" (a span, as the Bridge's own): the provenance as its TITLE and nothing more. A mouse sees it on hover;
-     no tap opens its words on this page (review 2026-10-14: the site adds no visible text about how anything works,
-     owner 2026-10-11), so it is not a control. */
+
   #live .rg-q{ display:inline-grid; place-items:center; flex:none; width:1.15rem; height:1.15rem;
                border:1px solid var(--border-strong); border-radius:50%; color:var(--ink-3);
                font:600 .62rem/1 var(--mono); cursor:help; }
   #live .rg-q:hover{ color:var(--brass); border-color:var(--brass-dim); }
 
-  /* A NARROW CARD (a 568 px screen or less): a shorter plot, a tighter card, and the axis labels xlNarrow and the
-     odd steps from 0% leave out marked .alt (every date stays, the zone word stays on the last clock shown). */
   @media (max-width:568px){
     #live{ padding:.8rem; }
     #live .rg-plot{ height:280px; }

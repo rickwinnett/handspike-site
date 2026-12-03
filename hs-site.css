@@ -1,9 +1,3 @@
-/* ==========================================================================================
-   Handspike, the inner pages: about, follow the build, contact, received, field report.
-   One sheet. Daylight paper, graphite and steel, one green accent.
-   Fonts load from /fonts/fonts.css, served by this site.
-   ========================================================================================== */
-
 :root {
   --bg: #eef0f2;
   --bg-hi: #f8f9fa;
@@ -42,7 +36,6 @@ a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 3px
 .skip { position: absolute; left: -9999px; top: 8px; z-index: 60; }
 .skip:focus { left: 16px; background: var(--ink); color: #fff; padding: 13px 16px; font: 600 14px/1 var(--sans); text-decoration: none; }
 
-/* ---------- the top bar ---------- */
 .top {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 10px 30px;
@@ -84,7 +77,6 @@ a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 3px
 }
 .pill:hover, .pill[aria-current="page"] { background: var(--ink); color: #fff; }
 
-/* ---------- frame ---------- */
 .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gut); }
 
 .k {
@@ -106,11 +98,9 @@ a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 3px
 .lede { margin: 24px 0 0; font: 400 clamp(17px, 1.55vw, 20px)/1.5 var(--sans); color: var(--ink2); max-width: 38ch; }
 .lede a { color: var(--ink); text-decoration-color: var(--acc); }
 
-/* the block motif: a small isometric stack, drawn inline */
 .motif { justify-self: end; align-self: end; margin: 0; width: 100%; max-width: 300px; }
 .motif svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 22px 22px rgba(25, 30, 36, .14)); }
 
-/* ---------- sections ---------- */
 .sec {
   display: grid; grid-template-columns: minmax(170px, 1fr) minmax(0, 2.6fr); gap: 18px 64px;
   padding: clamp(48px, 8vh, 96px) 0; border-bottom: 1px solid var(--hair);
@@ -129,7 +119,6 @@ h3 { margin: 0; font: 700 21px/1.25 var(--sans); letter-spacing: -.015em; color:
 .prose a { color: var(--ink); text-decoration-color: var(--acc); }
 .prose a:hover { color: var(--acc-deep); }
 
-/* numbered rails */
 .rails { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--hair); max-width: 760px; }
 .rails li {
   display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 16px;
@@ -138,7 +127,6 @@ h3 { margin: 0; font: 700 21px/1.25 var(--sans); letter-spacing: -.015em; color:
 .rails li > span { font: 600 11px/1.9 var(--mono); letter-spacing: .14em; color: var(--dim); }
 .rails li strong { display: block; margin: 0 0 4px; font: 700 18px/1.3 var(--sans); letter-spacing: -.01em; color: var(--ink); }
 
-/* ---------- the stamped steel nameplate ---------- */
 .plate {
   margin: 28px 0 0; padding: 15px 22px 13px; position: relative; max-width: 520px;
   display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 20px;
@@ -163,7 +151,6 @@ h3 { margin: 0; font: 700 21px/1.25 var(--sans); letter-spacing: -.015em; color:
 .plate dt { font: 600 11px/1.45 var(--mono); letter-spacing: .16em; color: #4b535a; white-space: nowrap; }
 .plate dd { font: 600 12.5px/1.45 var(--mono); letter-spacing: .08em; color: #1d2227; text-transform: uppercase; }
 
-/* ---------- links and the one button ---------- */
 .links { display: flex; flex-wrap: wrap; gap: 6px 30px; margin: 32px 0 0; }
 .links a {
   display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 0 8px;
@@ -185,7 +172,6 @@ h3 { margin: 0; font: 700 21px/1.25 var(--sans); letter-spacing: -.015em; color:
 .btn:hover, .form button[type="submit"]:hover { background: var(--acc-deep); gap: 26px; }
 .btn:focus-visible, .form button[type="submit"]:focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; }
 
-/* ---------- forms ---------- */
 .form {
   position: relative; max-width: 660px; padding: clamp(22px, 3vw, 38px);
   background: var(--paper); border: 1px solid var(--hair);
@@ -221,7 +207,6 @@ h3 { margin: 0; font: 700 21px/1.25 var(--sans); letter-spacing: -.015em; color:
 .fine a { color: var(--ink2); text-decoration-color: var(--hair); }
 .fine a:hover { text-decoration-color: var(--ink); }
 
-/* ---------- tiles (contact lanes, what lands) ---------- */
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; }
 .tile {
   display: flex; flex-direction: column; gap: 12px; padding: 24px 24px 22px;
@@ -239,7 +224,6 @@ h3 { margin: 0; font: 700 21px/1.25 var(--sans); letter-spacing: -.015em; color:
 }
 .tile .go:hover { gap: 16px; color: var(--acc); }
 
-/* ---------- footer ---------- */
 .foot { background: #fbfbfc; border-top: 1px solid var(--hair); }
 .foot-in {
   width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 40px var(--gut) 46px;
@@ -256,7 +240,6 @@ h3 { margin: 0; font: 700 21px/1.25 var(--sans); letter-spacing: -.015em; color:
 .foot-links a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--acc); }
 .disc { margin: 0; font: 400 14px/1.65 var(--sans); color: #4c545c; max-width: 880px; }
 
-/* ---------- motion, gently ---------- */
 @keyframes settle { from { opacity: 0; letter-spacing: .01em; font-weight: 300; } to { opacity: 1; letter-spacing: -.04em; font-weight: 800; } }
 @keyframes fadeup { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes lever { 0%, 60%, 100% { transform: rotate(0deg); } 70%, 82% { transform: rotate(-9deg); } }
@@ -269,7 +252,6 @@ h3 { margin: 0; font: 700 21px/1.25 var(--sans); letter-spacing: -.015em; color:
   .motif { animation: rise 1.6s .4s cubic-bezier(.2, .8, .2, 1) both; }
 }
 
-/* ---------- the phone ---------- */
 @media (max-width: 980px) {
   .tiles { grid-template-columns: 1fr; }
   .sec { grid-template-columns: 1fr; gap: 14px; }
