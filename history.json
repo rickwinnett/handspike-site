@@ -1,10 +1,10 @@
 {
- "as_of": "2026-12-07T14:45:02+00:00",
- "n": 175,
+ "as_of": "2026-12-07T15:05:01+00:00",
+ "n": 173,
  "n_rebuilt": 0,
  "pct_of": "today",
  "lo": -3.12,
- "hi": 70.58,
+ "hi": 73.57,
  "points": [
   {
    "t": "2026-10-07T22:36:46",
@@ -857,11 +857,6 @@
    "u": 16.45
   },
   {
-   "t": "2026-12-06T19:07:52",
-   "p": 70.58,
-   "u": 15.8
-  },
-  {
    "t": "2026-12-07T03:04:29",
    "p": 70.22,
    "u": 15.68
@@ -872,14 +867,9 @@
    "u": 16.84
   },
   {
-   "t": "2026-12-07T14:35:11",
-   "p": 70.15,
-   "u": 19.17
-  },
-  {
-   "t": "2026-12-07T14:45:13",
-   "p": 70.15,
-   "u": 19.17
+   "t": "2026-12-07T15:03:18",
+   "p": 73.57,
+   "u": 16.71
   }
  ],
  "marks": [
@@ -2096,7 +2086,19 @@
    "r": "w"
   },
   {
-   "t": "2026-12-06T19:07:52",
+   "t": "2026-12-07T03:04:29",
+   "r": "w"
+  },
+  {
+   "t": "2026-12-07T15:03:18",
+   "r": "w"
+  },
+  {
+   "t": "2026-12-07T15:03:18",
+   "r": "w"
+  },
+  {
+   "t": "2026-12-07T15:03:18",
    "r": "w"
   }
  ],
@@ -3679,11 +3681,11 @@
    "c": "s"
   },
   {
-   "t": "2026-12-07T14:35:11",
+   "t": "2026-12-07T15:03:18",
    "c": "s"
   }
  ],
- "u_last": 19.17,
+ "u_last": 16.71,
  "basis": "realized P&L on money put in since the reset (Oct 7, 2026): closed trades, fees and settlements; an open position counts when it closes; deposits are capital, never gain",
  "kind": "realized",
  "kind_note": "realized only, since the reset: closed trades, fees, funding, settlements and cash payouts, measured from cash and cost; an open position counts at what it cost until it closes (the headline percent is this line's last point; only the 'open positions included' figure counts today's price)",
