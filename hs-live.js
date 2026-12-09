@@ -709,13 +709,26 @@ function rgOnNewer(e) {
 var RG_FIT_KEY = 'hs-rg-fit';
 var RG_FIT_WORDS = [['Fit all', 'Fit all: the whole timeline on one page'],
   ['Zoom in', 'Zoom in: back to the scrolling view, with each trade marked']];
-var rgFit = null;
+var RG_FIT_ASK = 'Click here to zoom in';
+var rgFit = null, rgFitAsk = false;
 function rgFitOn() {
   if (rgFit === null) {
-    rgFit = false;
-    try { rgFit = window.localStorage.getItem(RG_FIT_KEY) === '1'; } catch (e) { rgFit = false; }
+    rgFit = true;
+    rgFitAsk = true;
+    try {
+      var kept = window.localStorage.getItem(RG_FIT_KEY);
+      if (kept === '1' || kept === '0') { rgFit = kept === '1'; rgFitAsk = false; }
+    } catch (e) { rgFit = true; rgFitAsk = true; }
   }
   return rgFit;
+}
+function rgAsk(btn) {
+  if (!document.createElement) return;
+  var ask = document.createElement('span');
+  ask.className = 'rg-ask';
+  ask.setAttribute('aria-hidden', 'true');
+  ask.textContent = RG_FIT_ASK;
+  btn.appendChild(ask);
 }
 function rgFitApply(root) {
   var on = rgFitOn();
@@ -729,11 +742,13 @@ function rgFitApply(root) {
     btn.textContent = w[0];
     btn.setAttribute('aria-label', w[1]);
     btn.setAttribute('aria-pressed', String(fit));
+    if (fit && rgFitAsk) rgAsk(btn);
   }
 }
 function rgOnFit() {
 
   rgFit = !rgFitOn();
+  rgFitAsk = false;
   try { window.localStorage.setItem(RG_FIT_KEY, rgFit ? '1' : '0'); } catch (e) {   }
   rgFitApply(document);
   var scs = document.querySelectorAll ? document.querySelectorAll('.rg-sc') : [];
