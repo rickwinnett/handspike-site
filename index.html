@@ -1140,7 +1140,7 @@ function studio(mods) {
   function noteArt(W) {
     const H = W / 2, k = W / 2048, big = W >= 2048, TAU = Math.PI * 2;
     const SERIF = "Georgia, 'Times New Roman', serif", SANS = "Arial, Helvetica, sans-serif";
-    const INK = "#1b4430", INK2 = "#245c3d", INK3 = "#163f29", CREAM = "#f3f1e1", TINT = "#2b5a70", TINT2 = "#8d4a2a";
+    const INK = "#1b4430", INK3 = "#163f29", CREAM = "#f3f1e1", TINT = "#2b5a70", TINT2 = "#8d4a2a";
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d"), pt = [0, 0];
     let sd = 5;
@@ -1219,8 +1219,8 @@ function studio(mods) {
       x.strokeStyle = ink; x.lineWidth = 1; x.strokeRect(a1 + 3.5, a1 + 3.5, 940 - 2 * a1 - 7, 400 - 2 * a1 - 7);
     }
     function panels(ink, light, w, h, num) {
-      const C = [14, 14, 926 - w, 14, 14, 386 - h, 926 - w, 386 - h];
-      for (let i = 0; i < 8; i += 2) {
+      const C = [14, 14, 926 - w, 14];
+      for (let i = 0; i < 4; i += 2) {
         const px = C[i], py = C[i + 1], mx = px + w / 2, my = py + h / 2;
         x.fillStyle = ink; x.fillRect(px, py, w, h);
         x.strokeStyle = light; x.lineWidth = 0.9; x.strokeRect(px + 4.5, py + 4.5, w - 9, h - 9);
@@ -1354,28 +1354,25 @@ function studio(mods) {
       x.stroke();
       x.lineWidth = 0.8; x.beginPath(); x.moveTo(cx - w / 2 - 8, cy + 10); x.lineTo(cx + w / 2 + 8, cy + 10); x.stroke();
     }
+    function twice(f) {
+      const s0 = sd;
+      f(); sd = s0;
+      x.save(); x.translate(940, 400); x.rotate(Math.PI); f(); x.restore();
+    }
     function front() {
       paper("#e5ebd5", "#f1f2e3");
       lace("rgba(60,118,84,0.16)", big ? 8 : 11, 3, 23, 0, 0);
       lace("rgba(60,118,84,0.12)", big ? 15 : 20, 5, 37, 0.22, 1.7);
       lace("rgba(60,118,84,0.12)", big ? 15 : 20, 5, 37, -0.22, 0.4);
-      x.fillStyle = INK2;
-      trace(big ? 480 : 240, (t, p) => { const a = t * TAU, rr = 57 + 1.7 * Math.cos(a * 60); p[0] = 208 + rr * Math.cos(a); p[1] = 205 + rr * Math.sin(a); }, true);
-      x.fill();
-      spiro(208, 205, 47, 24, 7, 9, 0, CREAM, 0.7);
-      spiro(208, 205, 47, 24, 7, 9, Math.PI / 24, "rgba(243,241,225,0.45)", 0.5);
-      spiro(208, 205, 24, 20, 3, 5, 0.1, CREAM, 0.6);
-      x.strokeStyle = CREAM; x.lineWidth = 1; x.beginPath(); x.arc(208, 205, 51.5, 0, TAU); x.stroke();
-      x.fillStyle = CREAM; trace(64, (t, p) => { const a = t * TAU, rr = 7 * (0.55 + 0.45 * Math.abs(Math.cos(a * 4))); p[0] = 208 + rr * Math.cos(a); p[1] = 205 + rr * Math.sin(a); }, true); x.fill();
-      seal(732, 205, 56, TINT, CREAM);
-      medallion(470, 207, 80, 99, INK, CREAM, "#e3ead5");
+      medallion(470, 200, 80, 99, INK, CREAM, "#e3ead5");
       frame(INK, CREAM, 12, 40, 14);
-      panels(INK, CREAM, 98, 72, "100");
-      micro("MOBIUS ", 112, 828, 48, INK);
-      micro("ONE SURFACE NO END ", 112, 828, 352, INK);
-      spaced("MOBIUS", 470, 73, "700 25px " + SERIF, 12, INK);
-      spaced("ONE SURFACE · NO END", 470, 340, "700 11.5px " + SERIF, 3.5, INK);
-      scribble(208, 292, 70, INK); scribble(732, 292, 70, INK);
+      twice(() => {
+        seal(208, 200, 56, TINT, CREAM);
+        panels(INK, CREAM, 98, 72, "100");
+        micro("MOBIUS · ONE SURFACE · NO END · ", 112, 828, 48, INK);
+        spaced("MOBIUS", 470, 73, "700 25px " + SERIF, 12, INK);
+        scribble(208, 292, 70, INK);
+      });
     }
     function cartouche(cx, cy, num, ink, light, fill) {
       x.fillStyle = ink; x.beginPath(); x.ellipse(cx, cy, 94, 68, 0, 0, TAU); x.fill();
@@ -1414,7 +1411,7 @@ function studio(mods) {
     cell(0, "#e7ecd8", front); cell(1, "#cfdcc4", back);
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.drawImage(cv, 0, 0, W, 340 * k, 0, 340 * k, W, 340 * k);
-    at(2); seal(732, 205, 57, TINT2, CREAM); panels(INK, CREAM, 98, 72, "50");
+    at(2); twice(() => { seal(208, 200, 57, TINT2, CREAM); panels(INK, CREAM, 98, 72, "50"); });
     at(3); cartouche(150, 204, "50", INK3, CREAM, "#dbe5cf"); cartouche(790, 204, "50", INK3, CREAM, "#dbe5cf"); roundels("50", INK3);
     const gy = 680 * k;
     x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#e7ecd8"; x.fillRect(0, gy, W, H - gy);
@@ -1427,6 +1424,8 @@ function studio(mods) {
       g.addColorStop(0, "rgba(255,255,255,0.2)"); g.addColorStop(0.3, "rgba(255,252,228,0.8)"); g.addColorStop(0.5, "rgba(90,62,0,0.3)"); g.addColorStop(0.72, "rgba(255,250,225,0.7)"); g.addColorStop(1, "rgba(70,50,0,0.25)");
       x.fillStyle = g; x.fillRect(cx, gy, 1024 * k, H - gy);
     }
+    x.globalCompositeOperation = "destination-out"; x.fillStyle = "rgba(0,0,0,0.5)";
+    at(4); x.beginPath(); x.arc(208, 200, 58.5, 0, TAU); x.moveTo(790.5, 200); x.arc(732, 200, 58.5, 0, TAU); x.fill();
     x.globalCompositeOperation = "source-over";
     return cv;
   }
@@ -1525,6 +1524,15 @@ function studio(mods) {
   for (let i = 0; i < mSkip; i++) rnd();
   const matNote = std({ map: noteTex, vertexColors: true, roughness: 0.74, metalness: 0.0, envMapIntensity: 0.55 }, null);
   const matGold = std({ map: noteTex, roughness: 0.34, metalness: 0.85, envMapIntensity: 1.2, emissive: 0xffffff, emissiveMap: noteTex, emissiveIntensity: 0.12 }, null);
+  const goldTone = { value: new THREE.Color(accHex) }, goldBase = matGold.onBeforeCompile;
+  matGold.onBeforeCompile = (sh) => {
+    goldBase(sh);
+    sh.uniforms.uTone = goldTone;
+    sh.fragmentShader = "uniform vec3 uTone;\n" + sh.fragmentShader
+      .replace("#include <map_fragment>", "#include <map_fragment>\n float hsK = clamp(2.0 - 2.0 * diffuseColor.a, 0.0, 1.0);\n diffuseColor.rgb = mix(diffuseColor.rgb, uTone * (0.45 + 1.1 * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), hsK);")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance = mix(totalEmissiveRadiance, uTone * 0.45, hsK);");
+  };
+  matGold.customProgramCacheKey = () => "hs-gold";
   const notesM = new THREE.Mesh(noteGeo, matNote), goldM = new THREE.Mesh(goldGeo, matGold);
   notesM.castShadow = notesM.receiveShadow = goldM.castShadow = goldM.receiveShadow = true;
   spin.add(notesM, goldM);
@@ -2336,7 +2344,9 @@ function studio(mods) {
   resize();
   towName.update(M.s); mobName.update(M.s);
   /* the figure and the record follow what the tested code wrote: rebuilt when it changes, never before it exists */
-  M.onLive = (lv) => { if (buildFigure(lv)) frameKeys(); needOnce = true; shadowDirty = true; wake(); };
+  const setAccent = (lv) => { goldTone.value.set(toneHex(lv ? lv.sign : "")); };
+  setAccent(M.live);
+  M.onLive = (lv) => { setAccent(lv); if (buildFigure(lv)) frameKeys(); needOnce = true; shadowDirty = true; wake(); };
   const ro = window.ResizeObserver ? new ResizeObserver(refit) : null;
   const watchCard = () => { const a = document.querySelector("#liveCurve .rg-area"); if (ro && a) ro.observe(a); };
   if (ro) ro.observe(M.panel);
