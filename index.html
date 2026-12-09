@@ -1128,58 +1128,420 @@ function studio(mods) {
   person(gTow, -2.6, 1.0, 5.4); person(gTow, -1.9, 1.0, 5.9, 0.95); person(gTow, 16.4, 0.45, 12.2); person(gTow, -15.4, 0.45, 15.0, 0.97);
 
   /* =====================================================================================
-     03  MOBIUS: a ring of blocks with one half twist; the blocks march; one accent block laps it
+     03  MOBIUS: a ring of notes with one half twist; the notes march; one gold note laps it
      ===================================================================================== */
-  const MBX = 150, MBZ = -10, MAZ = -1.15, MR = 13.5, MNV = 8, MNT = 80, MWS = 0.95, MTH = 0.55, MCY = 1.0 + MR + 3.4, MSPIN = -0.5;
+  const MBX = 150, MBZ = -10, MAZ = -1.15, MR = 13.5, MNV = 8, MWS = 0.95, MCY = 1.0 + MR + 3.4, MSPIN = -0.5;
   const MHW = (MNV - 1) / 2 * MWS + MWS / 2;   /* half the ring's width */
   const MOB_AZ = MAZ + MSPIN + 1.05;           /* the camera's side: a three-quarter view, so the half twist crosses the front */
   const gMob = site("mob", MBX, MBZ, MCY - 2, 30);
   gMob.rotation.y = MAZ;   /* the ring and its name face the open ground to the west */
   const spin = new THREE.Group(); spin.position.set(0, MCY, 0); gMob.add(spin);
-  const mm = blockMats(null);
-  const mItems = [[], []];
-  /* both edge rows are light: a surface with a half twist has one edge, so the light line runs round twice and crosses itself at the twist */
-  for (let i = 0; i < MNT; i++) for (let j = 0; j < MNV; j++) {
-    const edge = j === 0 || j === MNV - 1;
-    mItems[edge || rnd() < 0.05 ? 1 : 0].push({ th: i / MNT * Math.PI * 2, v: (j - (MNV - 1) / 2) * MWS, edge });
+  function noteArt(W) {
+    const H = W / 2, k = W / 2048, big = W >= 2048, TAU = Math.PI * 2;
+    const SERIF = "Georgia, 'Times New Roman', serif", SANS = "Arial, Helvetica, sans-serif";
+    const INK = "#1b4430", INK2 = "#245c3d", CREAM = "#f3f1e1", TINT = "#2b5a70";
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const x = cv.getContext("2d"), pt = [0, 0];
+    let sd = 5;
+    const rn = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+    const gcd = (a, b) => b ? gcd(b, a % b) : a;
+    function trace(n, f, close) {
+      x.beginPath();
+      for (let i = 0; i <= n; i++) { f(i / n, pt); if (i) x.lineTo(pt[0], pt[1]); else x.moveTo(pt[0], pt[1]); }
+      if (close) x.closePath();
+    }
+    function paper(c0, c1) {
+      const g = x.createLinearGradient(0, 0, 940, 400);
+      g.addColorStop(0, c0); g.addColorStop(0.5, c1); g.addColorStop(1, c0);
+      x.fillStyle = g; x.fillRect(0, 0, 940, 400);
+      for (let i = 0; i < 22; i++) {
+        const px = rn() * 940, py = rn() * 400, r = 40 + rn() * 110, gr = x.createRadialGradient(px, py, 0, px, py, r);
+        gr.addColorStop(0, rn() < 0.55 ? "rgba(255,255,244,0.22)" : "rgba(140,150,110,0.08)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+        x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2);
+      }
+      x.lineWidth = 0.7;
+      for (let c = 0; c < 2; c++) {
+        x.strokeStyle = c ? "rgba(48,82,166,0.3)" : "rgba(170,58,58,0.3)"; x.beginPath();
+        for (let i = 0; i < (big ? 120 : 60); i++) {
+          const px = rn() * 940, py = rn() * 400, a = rn() * TAU, l = 4 + rn() * 9;
+          x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a + 0.9) * l * 0.6, py + Math.sin(a + 0.9) * l * 0.6, px + Math.cos(a) * l, py + Math.sin(a) * l);
+        }
+        x.stroke();
+      }
+    }
+    function lace(col, step, amp, per, tilt, ph) {
+      const y0 = -40 - Math.abs(tilt) * 470, y1 = 440 + Math.abs(tilt) * 470, dx = per / 3.5;
+      x.strokeStyle = col; x.lineWidth = 0.6; x.beginPath();
+      for (let y = y0; y <= y1; y += step) {
+        for (let X = 0; X <= 940; X += dx) {
+          const yy = y + (X - 470) * tilt + amp * Math.sin(X / per * TAU + y * 0.19 + ph);
+          if (X) x.lineTo(X, yy); else x.moveTo(X, yy);
+        }
+      }
+      x.stroke();
+    }
+    function spiro(cx, cy, rad, R, r, d, rot, col, lw) {
+      const turns = r / gcd(R, r), n = Math.ceil(turns * (big ? 170 : 110)), m = (R - r) / r, S = rad / (R - r + d), cr = Math.cos(rot), sr = Math.sin(rot);
+      x.strokeStyle = col; x.lineWidth = lw;
+      trace(n, (t, p) => {
+        const a = t * turns * TAU, X = (R - r) * Math.cos(a) + d * Math.cos(m * a), Y = (R - r) * Math.sin(a) - d * Math.sin(m * a);
+        p[0] = cx + S * (X * cr - Y * sr); p[1] = cy + S * (X * sr + Y * cr);
+      });
+      x.stroke();
+    }
+    function wave(x0, y0, x1, y1, A, P, ph) {
+      const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L, n = Math.ceil(L / 2.5);
+      for (let i = 0; i <= n; i++) {
+        const s = i / n * L, o = A * Math.sin(s / P * TAU + ph), px = x0 + ux * s - uy * o, py = y0 + uy * s + ux * o;
+        if (i) x.lineTo(px, py); else x.moveTo(px, py);
+      }
+    }
+    function frame(ink, light, a0, a1, per) {
+      x.fillStyle = ink; x.beginPath(); x.rect(a0, a0, 940 - 2 * a0, 400 - 2 * a0); x.rect(a1, a1, 940 - 2 * a1, 400 - 2 * a1); x.fill("evenodd");
+      const m = (a0 + a1) / 2, A = (a1 - a0) / 2 - 3;
+      x.strokeStyle = light; x.lineWidth = 1.05;
+      for (let j = 0; j < 3; j++) {
+        const ph = j * TAU / 3;
+        x.beginPath(); wave(m, m, 940 - m, m, A, per, ph); wave(m, 400 - m, 940 - m, 400 - m, A, per, ph); wave(m, m, m, 400 - m, A, per, ph); wave(940 - m, m, 940 - m, 400 - m, A, per, ph); x.stroke();
+      }
+      x.lineWidth = 0.9; x.strokeRect(a0 + 2.2, a0 + 2.2, 940 - 2 * a0 - 4.4, 400 - 2 * a0 - 4.4); x.strokeRect(a1 - 2.2, a1 - 2.2, 940 - 2 * a1 + 4.4, 400 - 2 * a1 + 4.4);
+      x.strokeStyle = ink; x.lineWidth = 1; x.strokeRect(a1 + 3.5, a1 + 3.5, 940 - 2 * a1 - 7, 400 - 2 * a1 - 7);
+    }
+    function lattice(ink, light, a0, a1) {
+      x.save(); x.beginPath(); x.rect(a0, a0, 940 - 2 * a0, 400 - 2 * a0); x.rect(a1, a1, 940 - 2 * a1, 400 - 2 * a1); x.clip("evenodd");
+      x.fillStyle = ink; x.fillRect(0, 0, 940, 400);
+      x.strokeStyle = light; x.lineWidth = 0.8; x.beginPath();
+      for (let d = -400; d < 1340; d += 7.5) { x.moveTo(d, 0); x.lineTo(d + 400, 400); x.moveTo(d + 400, 0); x.lineTo(d, 400); }
+      x.stroke();
+      x.restore();
+      x.strokeStyle = light; x.lineWidth = 1.2; x.strokeRect(a0 + 2.5, a0 + 2.5, 940 - 2 * a0 - 5, 400 - 2 * a0 - 5); x.strokeRect(a1 - 2.5, a1 - 2.5, 940 - 2 * a1 + 5, 400 - 2 * a1 + 5);
+      x.strokeStyle = ink; x.lineWidth = 1; x.strokeRect(a1 + 3.5, a1 + 3.5, 940 - 2 * a1 - 7, 400 - 2 * a1 - 7);
+    }
+    function panels(ink, light, w, h, num) {
+      const C = [14, 14, 926 - w, 14, 14, 386 - h, 926 - w, 386 - h];
+      for (let i = 0; i < 8; i += 2) {
+        const px = C[i], py = C[i + 1], mx = px + w / 2, my = py + h / 2;
+        x.fillStyle = ink; x.fillRect(px, py, w, h);
+        x.strokeStyle = light; x.lineWidth = 0.9; x.strokeRect(px + 4.5, py + 4.5, w - 9, h - 9);
+        x.globalAlpha = 0.35; x.lineWidth = 0.6;
+        for (let j = 0; j < 5; j++) {
+          trace(140, (t, p) => { const a = t * TAU, rr = h * 0.42 * (0.7 + 0.3 * Math.cos(a * 9 + j * 0.7)); p[0] = mx + rr * Math.cos(a) * 1.3; p[1] = my + rr * Math.sin(a); }, true);
+          x.stroke();
+        }
+        x.globalAlpha = 1;
+        x.font = "700 38px " + SERIF; x.textAlign = "center"; x.textBaseline = "middle";
+        x.lineWidth = 5; x.lineJoin = "round"; x.strokeStyle = ink; x.strokeText(num, mx, my + 2);
+        x.fillStyle = light; x.fillText(num, mx, my + 2);
+      }
+    }
+    function ringText(str, cx, cy, r, size, col) {
+      x.font = "700 " + size + "px " + SANS; x.fillStyle = col; x.textAlign = "center"; x.textBaseline = "middle";
+      const one = x.measureText(str).width, reps = Math.max(1, Math.floor(TAU * r / one)), sc = TAU * r / (one * reps);
+      let a = -Math.PI / 2;
+      for (let j = 0; j < reps; j++) for (const ch of str) {
+        const w = x.measureText(ch).width * sc, m = a + w / 2 / r;
+        x.save(); x.translate(cx + Math.cos(m) * r, cy + Math.sin(m) * r); x.rotate(m + Math.PI / 2); x.fillText(ch, 0, 0); x.restore();
+        a += w / r;
+      }
+    }
+    function seal(cx, cy, R, tint, light) {
+      x.fillStyle = tint;
+      trace(big ? 600 : 300, (t, p) => { const a = t * TAU, rr = R + 1.6 * Math.cos(a * 72); p[0] = cx + rr * Math.cos(a); p[1] = cy + rr * Math.sin(a); }, true);
+      x.fill();
+      x.strokeStyle = light; x.lineWidth = 1;
+      x.beginPath(); x.arc(cx, cy, R * 0.9, 0, TAU); x.moveTo(cx + R * 0.62, cy); x.arc(cx, cy, R * 0.62, 0, TAU); x.stroke();
+      ringText("ONE SURFACE · NO END · ", cx, cy, R * 0.76, 7, light);
+      x.lineWidth = 0.5; x.beginPath();
+      for (let i = 0; i < 120; i++) { const a = i / 120 * TAU; x.moveTo(cx + Math.cos(a) * R * 0.5, cy + Math.sin(a) * R * 0.5); x.lineTo(cx + Math.cos(a) * R * 0.58, cy + Math.sin(a) * R * 0.58); }
+      x.stroke();
+      x.lineWidth = 2.6; x.lineJoin = "round";
+      trace(180, (t, p) => { const a = t * TAU, s = Math.sin(a), d = 1 + s * s; p[0] = cx + R * 0.42 * Math.cos(a) / d; p[1] = cy + R * 0.42 * s * Math.cos(a) / d; }, true);
+      x.stroke();
+    }
+    function twisted(cx, cy, S, view, tilt, ink, bg, nq, lw) {
+      const hw = 0.3, cv2 = Math.cos(view), sv = Math.sin(view), ct2 = Math.cos(tilt), st2 = Math.sin(tilt);
+      const lx = -0.5, ly = 0.62, lz = 0.6, ll = Math.hypot(lx, ly, lz), E = [], Q = [];
+      for (let i = 0; i <= nq; i++) {
+        const th = i / nq * TAU, ct = Math.cos(th), st = Math.sin(th), c2 = Math.cos(th / 2), s2 = Math.sin(th / 2), e = [];
+        for (let j = -1; j <= 1; j += 2) {
+          const v = j * hw, X = (1 + v * c2) * ct, Y = (1 + v * c2) * st, Z = v * s2;
+          const X1 = X * cv2 + Z * sv, Z1 = Z * cv2 - X * sv, Y1 = Y * ct2 - Z1 * st2, Z2 = Y * st2 + Z1 * ct2;
+          e.push(cx + S * X1, cy - S * Y1, Z2);
+        }
+        const nx = -s2 * ct, ny = -s2 * st, nz = c2, nx1 = nx * cv2 + nz * sv, nz1 = nz * cv2 - nx * sv, ny1 = ny * ct2 - nz1 * st2, nz2 = ny * st2 + nz1 * ct2;
+        e.push(Math.abs(nx1 * lx + ny1 * ly + nz2 * lz) / ll);
+        E.push(e);
+      }
+      for (let i = 0; i < nq; i++) Q.push([i, E[i][2] + E[i][5] + E[i + 1][2] + E[i + 1][5]]);
+      Q.sort((a, b) => a[1] - b[1]);
+      x.lineJoin = "round"; x.lineCap = "round";
+      for (let qi = 0; qi < nq; qi++) {
+        const i = Q[qi][0], a = E[i], b = E[i + 1], sh = (a[6] + b[6]) / 2, h = 1 + Math.round((1 - sh) * 3);
+        x.fillStyle = bg; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(a[3], a[4]); x.lineTo(b[3], b[4]); x.lineTo(b[0], b[1]); x.closePath(); x.fill();
+        x.strokeStyle = ink; x.lineWidth = lw * (0.4 + 0.55 * (1 - sh)); x.beginPath();
+        for (let m = 0; m < h; m++) { const f = m / h; x.moveTo(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); x.lineTo(a[3] + (b[3] - a[3]) * f, a[4] + (b[4] - a[4]) * f); }
+        x.stroke();
+        x.lineWidth = lw * 1.5; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.moveTo(a[3], a[4]); x.lineTo(b[3], b[4]); x.stroke();
+      }
+      x.lineCap = "butt";
+    }
+    function medallion(cx, cy, rx, ry, ink, light, pale) {
+      x.save(); x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.fillStyle = pale; x.fill(); x.clip();
+      x.strokeStyle = "rgba(27,68,48,0.2)"; x.lineWidth = 0.55; x.beginPath();
+      for (let i = 1; i <= 30; i++) { x.moveTo(cx + rx * i / 30, cy); x.ellipse(cx, cy, rx * i / 30, ry * i / 30, 0, 0, TAU); }
+      x.stroke();
+      twisted(cx, cy + 4, ry * 0.64, 0.82, 0.2, ink, pale, big ? 72 : 52, 1.1);
+      x.restore();
+      x.fillStyle = ink; x.beginPath(); x.ellipse(cx, cy, rx + 15, ry + 15, 0, 0, TAU); x.moveTo(cx + rx, cy); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.fill("evenodd");
+      x.strokeStyle = light; x.lineWidth = 0.7; x.beginPath();
+      for (let i = 0; i < 240; i++) { const a = i / 240 * TAU, c = Math.cos(a), s = Math.sin(a); x.moveTo(cx + c * (rx + 2.5), cy + s * (ry + 2.5)); x.lineTo(cx + c * (rx + 12.5), cy + s * (ry + 12.5)); }
+      x.stroke();
+      x.lineWidth = 1; x.beginPath(); x.ellipse(cx, cy, rx + 1.2, ry + 1.2, 0, 0, TAU); x.stroke();
+      x.strokeStyle = ink; x.lineWidth = 1.2; x.beginPath(); x.ellipse(cx, cy, rx + 19, ry + 19, 0, 0, TAU); x.stroke();
+    }
+    function disc(cx, cy, rx, ry, h, ink, bg) {
+      x.fillStyle = bg; x.beginPath(); x.ellipse(cx, cy + h, rx, ry, 0, 0, Math.PI); x.lineTo(cx - rx, cy); x.ellipse(cx, cy, rx, ry, 0, Math.PI, TAU); x.closePath(); x.fill();
+      x.strokeStyle = ink; x.lineWidth = 0.6; x.beginPath();
+      for (let i = 1; i < 70; i++) { const a = i / 70 * Math.PI, X = cx + rx * Math.cos(a), Y = ry * Math.sin(a); x.moveTo(X, cy + Y); x.lineTo(X, cy + h + Y); }
+      x.stroke();
+      x.fillStyle = bg; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.fill();
+      x.lineWidth = 1.1; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.moveTo(cx + rx, cy); x.lineTo(cx + rx, cy + h); x.ellipse(cx, cy + h, rx, ry, 0, 0, Math.PI); x.lineTo(cx - rx, cy); x.stroke();
+    }
+    function figure(px, py, h, ink) {
+      const w = h * 0.2;
+      x.fillStyle = ink; x.beginPath(); x.moveTo(px - w, py); x.lineTo(px - w, py - h * 0.62); x.arc(px, py - h * 0.62, w, Math.PI, TAU); x.lineTo(px + w, py); x.closePath(); x.fill();
+      x.beginPath(); x.arc(px, py - h * 0.9, w * 0.95, 0, TAU); x.fill();
+    }
+    function vignette(cx, cy, rx, ry, ink, bg) {
+      x.save(); x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.fillStyle = bg; x.fill(); x.clip();
+      const hz = cy + ry * 0.4;
+      x.strokeStyle = ink; x.lineWidth = 0.5; x.beginPath();
+      for (let y = cy - ry, g = 2.1; y < hz - 6; y += g, g *= 1.04) { x.moveTo(cx - rx, y); x.lineTo(cx + rx, y); }
+      x.stroke();
+      x.lineWidth = 0.6; x.beginPath();
+      for (let y = hz; y < cy + ry; y += 2.5) { x.moveTo(cx - rx, y); x.lineTo(cx + rx, y); }
+      x.stroke();
+      disc(cx, hz + 6, 150, 20, 7, ink, bg);
+      disc(cx, hz - 2, 116, 15, 8, ink, bg);
+      x.fillStyle = ink; x.fillRect(cx - 4.5, hz - 22, 9, 22);
+      twisted(cx, hz - 22 - 66, 60, 0.82, 0.12, ink, bg, big ? 90 : 60, 1.15);
+      figure(cx - 84, hz + 10, 16, ink); figure(cx - 73, hz + 12, 15, ink); figure(cx + 96, hz + 14, 16, ink);
+      x.restore();
+      x.strokeStyle = ink; x.lineWidth = 2.2; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.stroke();
+      x.lineWidth = 0.8; x.beginPath(); x.ellipse(cx, cy, rx + 5, ry + 5, 0, 0, TAU); x.stroke();
+    }
+    function spaced(str, cx, cy, font, track, col) {
+      x.font = font; x.fillStyle = col; x.textAlign = "left"; x.textBaseline = "alphabetic";
+      let w = -track; for (const ch of str) w += x.measureText(ch).width + track;
+      let px = cx - w / 2; for (const ch of str) { x.fillText(ch, px, cy); px += x.measureText(ch).width + track; }
+    }
+    function micro(str, x0, x1, y, col) {
+      x.save(); x.beginPath(); x.rect(x0, y - 6, x1 - x0, 12); x.clip();
+      x.font = "700 5.6px " + SANS; x.fillStyle = col; x.textAlign = "left"; x.textBaseline = "middle";
+      const w = x.measureText(str).width; let s = str; for (let i = 1; i * w < x1 - x0; i++) s += str;
+      x.fillText(s, x0, y);
+      x.strokeStyle = col; x.lineWidth = 0.5; x.beginPath(); x.moveTo(x0, y - 4.4); x.lineTo(x1, y - 4.4); x.moveTo(x0, y + 4.4); x.lineTo(x1, y + 4.4); x.stroke();
+      x.restore();
+    }
+    function scribble(cx, cy, w, col) {
+      x.strokeStyle = col; x.lineWidth = 1.25; x.lineJoin = "round"; x.beginPath();
+      let px = cx - w / 2, py = cy; x.moveTo(px, py);
+      for (let i = 0; i < 7; i++) {
+        const nx = cx - w / 2 + (i + 1) * w / 7, ny = cy + (rn() - 0.5) * 9;
+        x.bezierCurveTo(px + (rn() - 0.2) * 16, py - 13 * rn(), nx - (rn() - 0.2) * 16, ny + 13 * rn(), nx, ny); px = nx; py = ny;
+      }
+      x.stroke();
+      x.lineWidth = 0.8; x.beginPath(); x.moveTo(cx - w / 2 - 8, cy + 10); x.lineTo(cx + w / 2 + 8, cy + 10); x.stroke();
+    }
+    function front() {
+      paper("#e5ebd5", "#f1f2e3");
+      lace("rgba(60,118,84,0.16)", big ? 8 : 11, 3, 23, 0, 0);
+      lace("rgba(60,118,84,0.12)", big ? 15 : 20, 5, 37, 0.22, 1.7);
+      lace("rgba(60,118,84,0.12)", big ? 15 : 20, 5, 37, -0.22, 0.4);
+      x.fillStyle = INK2;
+      trace(big ? 480 : 240, (t, p) => { const a = t * TAU, rr = 57 + 1.7 * Math.cos(a * 60); p[0] = 208 + rr * Math.cos(a); p[1] = 205 + rr * Math.sin(a); }, true);
+      x.fill();
+      spiro(208, 205, 47, 24, 7, 9, 0, CREAM, 0.7);
+      spiro(208, 205, 47, 24, 7, 9, Math.PI / 24, "rgba(243,241,225,0.45)", 0.5);
+      spiro(208, 205, 24, 20, 3, 5, 0.1, CREAM, 0.6);
+      x.strokeStyle = CREAM; x.lineWidth = 1; x.beginPath(); x.arc(208, 205, 51.5, 0, TAU); x.stroke();
+      x.fillStyle = CREAM; trace(64, (t, p) => { const a = t * TAU, rr = 7 * (0.55 + 0.45 * Math.abs(Math.cos(a * 4))); p[0] = 208 + rr * Math.cos(a); p[1] = 205 + rr * Math.sin(a); }, true); x.fill();
+      seal(732, 205, 56, TINT, CREAM);
+      medallion(470, 207, 80, 99, INK, CREAM, "#e3ead5");
+      frame(INK, CREAM, 12, 40, 14);
+      panels(INK, CREAM, 98, 72, "100");
+      micro("MOBIUS ", 112, 828, 48, INK);
+      micro("ONE SURFACE NO END ", 112, 828, 352, INK);
+      spaced("MOBIUS", 470, 73, "700 25px " + SERIF, 12, INK);
+      spaced("ONE SURFACE · NO END", 470, 340, "700 11.5px " + SERIF, 3.5, INK);
+      scribble(208, 292, 70, INK); scribble(732, 292, 70, INK);
+    }
+    function back() {
+      paper("#e2e9d3", "#eef1df");
+      lace("rgba(44,104,70,0.15)", big ? 12 : 16, 4, 31, 0.33, 0.3);
+      lace("rgba(44,104,70,0.15)", big ? 12 : 16, 4, 31, -0.33, 2.1);
+      lattice(INK2, CREAM, 12, 44);
+      vignette(470, 200, 196, 114, INK2, "#e8eedd");
+      x.font = "700 78px " + SERIF; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
+      for (let i = 0; i < 2; i++) {
+        const X = i ? 790 : 150;
+        x.lineWidth = 8; x.strokeStyle = CREAM; x.strokeText("100", X, 206);
+        x.fillStyle = INK2; x.fillText("100", X, 206);
+        x.lineWidth = 0.9; x.strokeStyle = CREAM; x.strokeText("100", X, 206);
+      }
+      const D = [40, 40, 900, 40, 40, 360, 900, 360];
+      for (let i = 0; i < 8; i += 2) {
+        x.fillStyle = CREAM; x.beginPath(); x.arc(D[i], D[i + 1], 24, 0, TAU); x.fill();
+        x.strokeStyle = INK2; x.lineWidth = 1.4; x.beginPath(); x.arc(D[i], D[i + 1], 20, 0, TAU); x.stroke();
+        x.font = "700 15px " + SERIF; x.fillStyle = INK2; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("100", D[i], D[i + 1] + 1);
+      }
+      spaced("ONE SURFACE · NO END", 470, 68, "700 11px " + SERIF, 3.4, INK2);
+      spaced("MOBIUS", 470, 351, "700 25px " + SERIF, 12, INK2);
+    }
+    function cell(i, draw) {
+      const cx = (i & 1) * 1024 * k, cy = (i >> 1) * 512 * k;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#e7ecd8"; x.fillRect(cx, cy, 1024 * k, 512 * k);
+      x.setTransform(1.06 * k, 0, 0, 1.06 * k, cx + 13.8 * k, cy + 44 * k);
+      x.save(); x.beginPath(); x.rect(0, 0, 940, 400); x.clip(); draw(); x.restore();
+    }
+    cell(0, front); cell(1, back);
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.drawImage(cv, 0, 0, W, H / 2, 0, H / 2, W, H / 2);
+    x.globalCompositeOperation = "color"; x.fillStyle = "#b5862a"; x.fillRect(0, H / 2, W, H / 2);
+    x.globalCompositeOperation = "multiply"; x.fillStyle = "#f6d47e"; x.fillRect(0, H / 2, W, H / 2);
+    x.globalCompositeOperation = "soft-light";
+    for (let i = 2; i < 4; i++) {
+      const cx = (i & 1) * 1024 * k, g = x.createLinearGradient(cx, H / 2, cx + 1024 * k, H);
+      g.addColorStop(0, "rgba(255,255,255,0.1)"); g.addColorStop(0.3, "rgba(255,250,220,0.75)"); g.addColorStop(0.5, "rgba(80,50,0,0.35)"); g.addColorStop(0.72, "rgba(255,246,210,0.6)"); g.addColorStop(1, "rgba(60,40,0,0.3)");
+      x.fillStyle = g; x.fillRect(cx, H / 2, 1024 * k, H / 2);
+    }
+    x.globalCompositeOperation = "source-over";
+    return cv;
   }
-  const mMeshes = mItems.map((arr, k) => {
-    const m = blocks(k ? mm.S : mm.G, arr.length, spin);
-    arr.forEach((it, i) => { cTmp.set(k ? (it.edge ? (rnd() < 0.5 ? "#dfe3e6" : "#eceef0") : "#8f979e") : "#2a2f34").multiplyScalar(k ? 1 : 0.82 + rnd() * 0.32); m.setColorAt(i, cTmp); });
-    if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    sphereOf(m, new V3(0, 0, 0), MR + MHW + 1);
-    return m;
-  });
-  const matAccM = std({ color: accHex, emissive: accHex, emissiveIntensity: 0.34, roughness: 0.45, metalness: 0.0, envMapIntensity: 0.7 }, null);
-  const TRAIL = 16;
-  const accM = blocks(matAccM, 1 + TRAIL, spin);
-  sphereOf(accM, new V3(0, 0, 0), MR + MHW + 3);
-  const SEG = Math.PI * 2 * MR / MNT;
-  function setBasis(mesh, i, px, py, pz, tx, ty, tz, wx, wy, wz, nx, ny, nz, sx, sy, sz) {
-    const e = mesh.instanceMatrix.array, o = i * 16;
-    e[o] = tx * sx; e[o + 1] = ty * sx; e[o + 2] = tz * sx; e[o + 3] = 0;
-    e[o + 4] = wx * sy; e[o + 5] = wy * sy; e[o + 6] = wz * sy; e[o + 7] = 0;
-    e[o + 8] = -nx * sz; e[o + 9] = -ny * sz; e[o + 10] = -nz * sz; e[o + 11] = 0;
-    e[o + 12] = px; e[o + 13] = py; e[o + 14] = pz; e[o + 15] = 1;
+  const NOTE_N = 34, NSA = 4, NSX = 10, NOTE_L = MHW * 2, NOTE_W = NOTE_L / 2.35, FLY = 5;
+  const noteTex = new THREE.CanvasTexture(noteArt(tier === 0 ? 2048 : 1024));
+  noteTex.colorSpace = THREE.SRGBColorSpace;
+  noteTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const CELL = [0, 1, 2, 3].map((i) => { const u = (i & 1) * 1024 + 14.3, w = (i >> 1) * 512 + 44.5; return [u / 2048, (u + 995.4) / 2048, 1 - w / 1024, 1 - (w + 423) / 1024]; });
+  function sheets(parts) {
+    const at = [], idx = []; let nv = 0;
+    for (let p = 0; p < parts.length; p += 2) {
+      const ga = parts[p], gx = parts[p + 1], n = (ga + 1) * (gx + 1);
+      at.push(nv);
+      for (let ia = 0; ia < ga; ia++) for (let ix = 0; ix < gx; ix++) {
+        const f = nv + ia * (gx + 1) + ix, b = f + n;
+        idx.push(f, f + 1, f + gx + 1, f + 1, f + gx + 2, f + gx + 1, b, b + gx + 1, b + 1, b + 1, b + gx + 1, b + gx + 2);
+      }
+      nv += n * 2;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setIndex(idx);
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(nv * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(nv * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(nv * 2), 2));
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(nv * 3).fill(1), 3));
+    g.boundingSphere = new THREE.Sphere(new V3(), MR + MHW + 6);
+    g.userData.at = at;
+    return g;
   }
-  /* the ring at angle th: r = radial, t = tangent, w = across (turns half a turn per lap), n = the surface's normal */
-  function ringAt(th, v, off, mesh, i, sx, sy, sz) {
-    const ct = Math.cos(th), st = Math.sin(th), c2 = Math.cos(th / 2), s2 = Math.sin(th / 2);
+  function paint(g, part, ga, gx, cf, cb, o) {
+    const uv = g.attributes.uv.array, F = CELL[cf], K = CELL[cb], n = (ga + 1) * (gx + 1), s = g.userData.at[part];
+    for (let ia = 0; ia <= ga; ia++) for (let ix = 0; ix <= gx; ix++) {
+      const a = o ? 1 - ia / ga : ia / ga, b = o ? 1 - ix / gx : ix / gx, i = s + ia * (gx + 1) + ix, j = i + n;
+      uv[i * 2] = F[1] + b * (F[0] - F[1]); uv[i * 2 + 1] = F[2] + a * (F[3] - F[2]);
+      uv[j * 2] = K[0] + b * (K[1] - K[0]); uv[j * 2 + 1] = K[2] + a * (K[3] - K[2]);
+    }
+    g.attributes.uv.needsUpdate = true;
+  }
+  function fdn(g, part, ga, gx) {
+    const P = g.attributes.position.array, N = g.attributes.normal.array, n3 = (ga + 1) * (gx + 1) * 3, s = g.userData.at[part] * 3, r = gx + 1;
+    for (let ia = 0; ia <= ga; ia++) for (let ix = 0; ix <= gx; ix++) {
+      const o = s + (ia * r + ix) * 3, a0 = s + (Math.max(0, ia - 1) * r + ix) * 3, a1 = s + (Math.min(ga, ia + 1) * r + ix) * 3;
+      const b0 = s + (ia * r + Math.max(0, ix - 1)) * 3, b1 = s + (ia * r + Math.min(gx, ix + 1)) * 3;
+      const ax = P[a1] - P[a0], ay = P[a1 + 1] - P[a0 + 1], az = P[a1 + 2] - P[a0 + 2];
+      const bx = P[b1] - P[b0], by = P[b1 + 1] - P[b0 + 1], bz = P[b1 + 2] - P[b0 + 2];
+      let nx = by * az - bz * ay, ny = bz * ax - bx * az, nz = bx * ay - by * ax;
+      const l = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); nx *= l; ny *= l; nz *= l;
+      N[o] = nx; N[o + 1] = ny; N[o + 2] = nz; N[o + n3] = -nx; N[o + n3 + 1] = -ny; N[o + n3 + 2] = -nz;
+    }
+  }
+  function onRing(g, part, ga, gx, th0, vc, len, wid, h0, sl, cu, ce, fl) {
+    const P = g.attributes.position.array, N = g.attributes.normal.array, n3 = (ga + 1) * (gx + 1) * 3, s = g.userData.at[part] * 3, r = gx + 1, cA = Math.cos(th0 / 2);
+    for (let ix = 0; ix <= gx; ix++) {
+      const b = ix / gx, v = vc + (b - 0.5) * len, R0 = MR + v * cA, w0 = wid / Math.sqrt(R0 * R0 + v * v / 4), eb = 2 * b - 1, ov = Math.max(0, v - MHW);
+      const lb = ce * eb * eb * eb * eb + fl * ov * ov, d = w0 / ga, cd = Math.cos(d), sd = Math.sin(d), ch = Math.cos(d / 2), sh = Math.sin(d / 2), hv = v / 2;
+      let th = th0 - w0 / 2, ct = Math.cos(th), st = Math.sin(th), c2 = Math.cos(th / 2), s2 = Math.sin(th / 2);
+      for (let ia = 0; ia <= ga; ia++) {
+        const e = 1 - ia / ga, off = h0 + lb + sl * e + cu * e * e * e, R = MR + v * c2, rr = R - off * s2, il = 1 / Math.sqrt(R * R + hv * hv);
+        const o = s + (ia * r + ix) * 3, q = o + n3, nx = (hv * st - R * s2 * ct) * il, ny = (-R * s2 * st - hv * ct) * il, nz = R * c2 * il;
+        P[o] = P[q] = rr * ct; P[o + 1] = P[q + 1] = rr * st; P[o + 2] = P[q + 2] = v * s2 + off * c2;
+        N[o] = nx; N[o + 1] = ny; N[o + 2] = nz; N[q] = -nx; N[q + 1] = -ny; N[q + 2] = -nz;
+        th = ct * cd - st * sd; st = st * cd + ct * sd; ct = th;
+        th = c2 * ch - s2 * sh; s2 = s2 * ch + c2 * sh; c2 = th;
+      }
+    }
+  }
+  function flutter(g, part, th, v, lift, len, wid, roll, yaw, fold) {
+    const P = g.attributes.position.array, s = g.userData.at[part] * 3, ct = Math.cos(th), st = Math.sin(th), c2 = Math.cos(th / 2), s2 = Math.sin(th / 2);
     const wx = c2 * ct, wy = c2 * st, wz = s2, nx = -s2 * ct, ny = -s2 * st, nz = c2;
-    setBasis(mesh, i, MR * ct + v * wx + off * nx, MR * st + v * wy + off * ny, v * wz + off * nz, -st, ct, 0, wx, wy, wz, nx, ny, nz, sx, sy, sz);
+    const cr = Math.cos(roll), sr = Math.sin(roll), cw = Math.cos(yaw), sw = Math.sin(yaw);
+    const w1x = wx * cr + nx * sr, w1y = wy * cr + ny * sr, w1z = wz * cr + nz * sr;
+    const n1x = nx * cr - wx * sr, n1y = ny * cr - wy * sr, n1z = nz * cr - wz * sr;
+    const t2x = -st * cw + w1x * sw, t2y = ct * cw + w1y * sw, t2z = w1z * sw;
+    const w2x = st * sw + w1x * cw, w2y = -ct * sw + w1y * cw, w2z = w1z * cw;
+    const R = MR + v * c2, cx = R * ct + nx * lift, cy = R * st + ny * lift, cz = v * s2 + nz * lift;
+    for (let ia = 0; ia <= 1; ia++) for (let ix = 0; ix <= 2; ix++) {
+      const pu = (ia - 0.5) * wid, pv = (ix / 2 - 0.5) * len, pf = ix === 1 ? fold : 0, o = s + (ia * 3 + ix) * 3;
+      P[o] = P[o + 18] = cx + t2x * pu + w2x * pv + n1x * pf; P[o + 1] = P[o + 19] = cy + t2y * pu + w2y * pv + n1y * pf; P[o + 2] = P[o + 20] = cz + t2z * pu + w2z * pv + n1z * pf;
+    }
   }
+  const NP = []; for (let i = 0; i < NOTE_N; i++) NP.push(NSA, NSX);
+  const GPARTS = [NSA, NSX]; for (let i = 0; i < FLY; i++) GPARTS.push(1, 2);
+  const noteGeo = sheets(NP), goldGeo = sheets(GPARTS);
+  let nseed = 29;
+  const nrnd = () => { nseed = (nseed * 16807) % 2147483647; return (nseed - 1) / 2147483646; };
+  const NDV = new Float32Array(NOTE_N), NDT = new Float32Array(NOTE_N), NOR = new Int8Array(NOTE_N).fill(-1), NCOL = noteGeo.attributes.color.array;
+  for (let i = 0; i < NOTE_N; i++) {
+    const lum = 0.93 + nrnd() * 0.08, warm = nrnd() * 0.05, s = noteGeo.userData.at[i];
+    for (let k = s * 3; k < (s + (NSA + 1) * (NSX + 1) * 2) * 3; k += 3) { NCOL[k] = lum; NCOL[k + 1] = lum - warm * 0.3; NCOL[k + 2] = lum - warm; }
+    NDV[i] = (nrnd() - 0.5) * 0.16; NDT[i] = (nrnd() - 0.5) * 0.012;
+  }
+  let gOr = -1;
+  for (let i = 1; i <= FLY; i++) paint(goldGeo, i, 1, 2, 2, 3, 0);
+  let mSkip = 160;
+  for (let i = 0; i < 480; i++) if (rnd() >= 0.05) mSkip++;
+  for (let i = 0; i < mSkip; i++) rnd();
+  const matNote = std({ map: noteTex, vertexColors: true, roughness: 0.74, metalness: 0.0, envMapIntensity: 0.55 }, null);
+  const matGold = std({ map: noteTex, roughness: 0.3, metalness: 0.82, envMapIntensity: 1.3, emissive: 0x7a5a1a, emissiveMap: noteTex, emissiveIntensity: 0.45 }, null);
+  const notesM = new THREE.Mesh(noteGeo, matNote), goldM = new THREE.Mesh(goldGeo, matGold);
+  notesM.castShadow = notesM.receiveShadow = goldM.castShadow = goldM.receiveShadow = true;
+  spin.add(notesM, goldM);
+  sphereOf(notesM, new V3(0, 0, 0), MR + MHW + 1);
+  sphereOf(goldM, new V3(0, 0, 0), MR + MHW + 4);
   let mobPhase = -1;
+  const upright = (th) => { const q = th / (Math.PI * 2), p = (q - Math.floor(q)) * Math.PI * 2; return p < Math.PI / 2 || p > 4.59 ? 1 : 0; };
   function updateMobius(ta, s) {
     const march = reduce ? 0 : ta * (Math.PI * 2 / 46);
-    /* the walk carries the accent block along its one edge, twice round: after one lap it is on the opposite rim, after two
-       it is home. It rides the rim, so it is seen from either face; it is carried by the walk alone, so at rest it waits at the top */
     const acc = Math.PI / 2 + Math.PI * 4 * sm(TL.mobA - 0.3, TL.mobB + 0.1, s);
     const key = march * 1000 + acc;
     if (key === mobPhase) return false; mobPhase = key;
-    mItems.forEach((arr, k) => { const m = mMeshes[k]; for (let i = 0; i < arr.length; i++) ringAt(arr[i].th + march, arr[i].v, 0, m, i, SEG, MWS, MTH); m.instanceMatrix.needsUpdate = true; });
-    ringAt(acc, MHW + 0.75, 0, accM, 0, 2.0, 2.0, 2.0);
-    for (let k = 1; k <= TRAIL; k++) { const sz = 1.25 * (1 - k / (TRAIL + 2)); ringAt(acc - k * 0.1, MHW + sz * 0.42, 0, accM, k, sz, sz, sz); }
-    accM.instanceMatrix.needsUpdate = true;
+    for (let i = 0; i < NOTE_N; i++) {
+      const th = i / NOTE_N * Math.PI * 2 + march + NDT[i], o = upright(th);
+      onRing(noteGeo, i, NSA, NSX, th, NDV[i], NOTE_L, NOTE_W, 0.03, 0.1, 0.06, 0.06, 0);
+      if (o !== NOR[i]) { NOR[i] = o; paint(noteGeo, i, NSA, NSX, 0, 1, o); }
+    }
+    noteGeo.attributes.position.needsUpdate = true; noteGeo.attributes.normal.needsUpdate = true;
+    onRing(goldGeo, 0, NSA, NSX, acc, MHW - 0.8, 4.6, 4.6 / 2.35, 0.32, 0, 0.12, 0, 0.14);
+    fdn(goldGeo, 0, NSA, NSX);
+    const go = upright(acc);
+    if (go !== gOr) { gOr = go; paint(goldGeo, 0, NSA, NSX, 2, 3, go); }
+    const tf = reduce ? 0 : ta;
+    for (let f = 1; f <= FLY; f++) {
+      const len = 2.1 - 0.25 * (f - 1);
+      flutter(goldGeo, f, acc - 0.13 * f, MHW + 0.5 + 0.25 * f, 0.4 + 0.3 * f, len, len / 2.35, 1.3 * f + tf * (1.9 + 0.37 * f), 0.6 * f + tf * 0.7, len * 0.12 * Math.sin(tf * 4.1 + f));
+      fdn(goldGeo, f, 1, 2);
+    }
+    goldGeo.attributes.position.needsUpdate = true; goldGeo.attributes.normal.needsUpdate = true;
     if (!reduce) spin.rotation.y = MSPIN + 0.15 * Math.sin(ta * 0.045);
     return true;
   }
@@ -1953,9 +2315,7 @@ function studio(mods) {
   resize();
   towName.update(M.s); mobName.update(M.s);
   /* the figure and the record follow what the tested code wrote: rebuilt when it changes, never before it exists */
-  const setAccent = (lv) => { const hx = toneHex(lv ? lv.sign : ""); matAccM.color.set(hx); matAccM.emissive.set(hx); };
-  setAccent(M.live);
-  M.onLive = (lv) => { setAccent(lv); if (buildFigure(lv)) frameKeys(); needOnce = true; shadowDirty = true; wake(); };
+  M.onLive = (lv) => { if (buildFigure(lv)) frameKeys(); needOnce = true; shadowDirty = true; wake(); };
   const ro = window.ResizeObserver ? new ResizeObserver(refit) : null;
   const watchCard = () => { const a = document.querySelector("#liveCurve .rg-area"); if (ro && a) ro.observe(a); };
   if (ro) ro.observe(M.panel);
