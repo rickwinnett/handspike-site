@@ -1,6 +1,6 @@
 {
- "as_of": "2026-12-25T06:45:04+00:00",
- "n": 172,
+ "as_of": "2026-12-25T07:05:03+00:00",
+ "n": 171,
  "n_rebuilt": 0,
  "pct_of": "today",
  "lo": -3.12,
@@ -857,14 +857,9 @@
    "u": 26.67
   },
   {
-   "t": "2026-12-25T05:35:12",
+   "t": "2026-12-25T07:05:08",
    "p": 130.08,
-   "u": 30.65
-  },
-  {
-   "t": "2026-12-25T06:45:11",
-   "p": 130.08,
-   "u": 30.53
+   "u": 30.75
   }
  ],
  "marks": [
@@ -4428,7 +4423,7 @@
    "c": "s"
   }
  ],
- "u_last": 30.53,
+ "u_last": 30.75,
  "basis": "realized P&L on money put in since the reset (Oct 7, 2026): closed trades, fees and settlements; an open position counts when it closes; deposits are capital, never gain",
  "kind": "realized",
  "kind_note": "realized only, since the reset: closed trades, fees, funding, settlements and cash payouts, measured from cash and cost; an open position counts at what it cost until it closes (the headline percent is this line's last point; only the 'open positions included' figure counts today's price)",
