@@ -379,6 +379,32 @@ function calcPx(pct, px) {
   return 'calc(' + pct.toFixed(2) + '% ' + (px >= 0 ? '+ ' + px : '- ' + (-px)) + 'px)';
 }
 
+var RG_DX_STEP_PX = 22, RG_DX_PLOT_FLOOR_PX = 140, RG_DX_CHAR_PX = 6.2, RG_DX_PAD_PX = 16, RG_DX_OFF_PX = 3,
+  RG_DX_GAP_PX = 4;
+
+function rgOrdinal(n) {
+  var t = n % 100, u = n % 10;
+  return n + (t >= 11 && t <= 13 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th');
+}
+
+function rgDxPlace(lanes, x, nChars, keep, plotPx) {
+  var k = 1000 / Math.max(plotPx, RG_DX_PLOT_FLOOR_PX);
+  var w = (RG_DX_CHAR_PX * nChars + RG_DX_PAD_PX) * k, off = RG_DX_OFF_PX * k, gap = RG_DX_GAP_PX * k;
+  var first = keep === null ? x > 500 : keep;
+  var sides = keep === null ? [[first, false], [!first, true]] : [[first, false]];
+  for (var lane = 0; ; lane++) {
+    if (lane >= lanes.length) lanes.push([]);
+    for (var s = 0; s < sides.length; s++) {
+      var left = sides[s][0], lo = left ? x - off - w : x + off, hi = left ? x - off : x + off + w;
+      if (sides[s][1] && (lo < 0 || hi > 1000)) continue;
+      var free = lanes[lane].every(function (c) {
+        return (hi + gap <= c[0] && x <= c[2]) || (lo >= c[1] + gap && x >= c[2]);
+      });
+      if (free) { lanes[lane].push([lo, hi, x]); return [lane, left]; }
+    }
+  }
+}
+
 function runsOf(n, ok) {
   var runs = [], cur = [];
   for (var i = 0; i < n; i++) {
@@ -1023,6 +1049,25 @@ function renderCurve(h, head) {
     });
   }
 
+  var dxSvg = '', dxHtml = '';
+  if (timeMode) {
+    var dxLanes = [], dxPrev = NaN, dxSide = null;
+    var dxPlot = RG_XL_NARROW_CARD_PX - RG_XL_FRAME_PX - (RG_XL_CH_PX * yLen + 2);
+    (Array.isArray(h.dx) ? h.dx : []).forEach(function (d) {
+      if (!d || typeof d.t !== 'string' || !Number.isInteger(d.n) || d.n < 1) return;
+      var at = utcMs(d.t);
+      if (isNaN(at) || at < tms[0] || at > tms[n - 1]) return;
+      var x = (at - tms[0]) / spanMs * 1000, same = at === dxPrev, text = rgOrdinal(d.n) + ' 2X';
+      dxPrev = at;
+      if (!same) dxSvg += "<path class='dx' d='M" + f1(x) + " 0V1000' vector-effect='non-scaling-stroke'/>";
+      var pl = rgDxPlace(dxLanes, x, text.length, same ? dxSide : null, dxPlot);
+      dxSide = pl[1];
+      dxHtml += "<span class='rg-dx" + (pl[1] ? ' r' : '') + "' title='" +
+        escAttr(rgOrdinal(d.n) + ' doubling · ' + etText(d.t)) + "' style='left:" + (x / 10).toFixed(2) + '%' +
+        (pl[0] ? ';top:' + (4 + RG_DX_STEP_PX * pl[0]) + 'px' : '') + "'>" + escAttr(text) + '</span>';
+    });
+  }
+
   var svg = "<svg viewBox='0 0 1000 1000' preserveAspectRatio='none' aria-hidden='true' focusable='false'>" +
     "<defs><linearGradient id='" + fid + "' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='1000'>" +
     stops + '</linearGradient></defs>' + evSvg +
@@ -1031,7 +1076,7 @@ function renderCurve(h, head) {
     (vlinesF ? "<path class='v f' d='" + vlinesF + "' vector-effect='non-scaling-stroke'/>" : '') +
     "<path class='a' d='" + areaD + "' fill='url(#" + fid + ")'/>" +
     "<line class='z' x1='0' y1='" + f1(yz) + "' x2='1000' y2='" + f1(yz) + "' vector-effect='non-scaling-stroke'/>" +
-    dashed +
+    dxSvg + dashed +
     "<path class='r c" + lc + "' d='" + lineD + "' vector-effect='non-scaling-stroke'/>" +
     '</svg>';
 
@@ -1050,6 +1095,7 @@ function renderCurve(h, head) {
   var buysOff = h.buys_withheld === true && !trHtml;
   if (buysOff) keys += "<span class='rg-key nb'><i class='tr nb'></i>Buys not shown</span>";
   evKeys.forEach(function (k) { keys += "<span class='rg-key'><i class='ev'></i>" + escAttr(k) + '</span>'; });
+  if (dxSvg) keys += "<span class='rg-key'><i class='dx'></i>Doubled</span>";
   var meta = (day || lineAge) ? "<span class='meta'>" + escAttr(day) + (lineAge ? "<span class='st'>" +
     (day ? ' · ' : '') + 'line as of ' + escAttr(lineAge) + '</span>' : '') + '</span>' : '';
   var newer = minW ? "<button type='button' class='rg-new' aria-label='Show the newest rows'>newer &#8250;</button>" : '';
@@ -1074,7 +1120,7 @@ function renderCurve(h, head) {
   box.innerHTML = "<div class='rg' title='' style='--rg-yw:calc(" + yLen + "ch + 2px)'>" +
     "<div class='rg-sc'" + (minW ? " tabindex='0'" : '') + "><div class='rg-in'" +
     (minW ? " style='min-width:" + minW + "px'" : '') + '>' +
-    "<div class='rg-plot'><div class='rg-area'>" + svg + mkHtml +
+    "<div class='rg-plot'><div class='rg-area'>" + svg + mkHtml + dxHtml +
     "<div class='rg-xh' hidden></div><div class='rg-gb' hidden></div>" +
     "<span class='rg-hd' hidden></span><div class='rg-tip' aria-hidden='true' hidden></div>" +
     "</div><div class='rg-ys'><div class='rg-yl' aria-hidden='true'>" + yl + '</div></div></div>' +
