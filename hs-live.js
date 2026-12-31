@@ -108,7 +108,8 @@ function renderBanner(el, d) {
     'realized P&L on money put in since the reset (closed trades, fees and settlements; an open position ' +
     'counts when it closes; deposits are capital, never gain)' +
     (isNum(d.return_pct) ? ' · open positions included: ' + signedPct(d.return_pct) : '') +
-    (isNum(upct) ? ' · unrealized: the open positions’ move since the reset, on the same money put in' : '') +
+    (isNum(upct) ? ' · unrealized: the open positions’ move since the reset, on the same money put in, ' +
+      'counting an open bet that last traded at 90c or more as won and at 10c or less as lost' : '') +
     (when ? ' · ' + when : '') + ' · historical and unaudited, not indicative of future results'));
   el.classList.add('on');
 
@@ -153,8 +154,9 @@ function provenance(h, n) {
 
 var DASHED_LINE_NOTE = ' The dashed line is the headline return on money put in since the reset (realized ' +
   'plus the open positions\' move); its gap above the solid realized line is the unrealized percent in the ' +
-  'rectangle, from the same recorded rows; a row without it is a gap, never a bridged slope. Each line is ' +
-  'coloured by where it ends.';
+  'rectangle, from the same recorded rows; a row without it is a gap, never a bridged slope. Since Dec 30, ' +
+  '2026 an open bet that last traded at 90c or more is counted as won and at 10c or less as lost, so a step ' +
+  'there is that count beginning, not a price move. Each line is coloured by where it ends.';
 
 function dashedLineNote(h) {
   return DASHED_LINE_NOTE + (h && h.pct_of === 'today'
